@@ -2,7 +2,7 @@
 
 **Document Version**: 1.1  
 **Status**: Draft  
-**Last Updated**: 2026-08-30  
+**Last Updated**: 2026-11-03<br>
 **Author**: Friday  
 **License**: MIT (planned)
 
@@ -29,6 +29,8 @@
 ## 1. Executive Summary
 
 ### 1.1 Product Vision
+
+**Product name:** RipePick; **Chinese name:** 果时选 (confirmed by the project owner on 2026-11-03). “果” refers to fruit, “时” connects ripeness and the user's current eating situation, and “选” corresponds to Pick. This is a naming decision, not a change to the product scope or technical direction. Trademark availability has not been confirmed.
 
 RipePick is an **AI-first personal healthy-eating decision assistant centered on fruits**. It helps people who regularly eat fruit make practical choices based on their current eating situation, time, season, location, and personal goals. A user describes a situation such as "I had a heavy meal last night. What should I eat for breakfast this morning?" and RipePick returns a fruit recommendation with a suitable breakfast pairing, explanation, portion guidance, alternatives, and relevant cautions.
 
