@@ -8,6 +8,7 @@ vendor/
 *.env.production
 
 # Build output
+/backend/ripepick
 backend/bin/
 backend/tmp/
 frontend/dist/
