@@ -2,7 +2,7 @@ import {StyleSheet, View, Text} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {ContextPrompt} from '@/components/home/context-prompt';
-
+import {SeasonalDiscovery} from '@/components/home/seasonal-discovery'
 
 export default function HomeScreen() {
     return (
@@ -50,6 +50,11 @@ export default function HomeScreen() {
                         console.log('用户提交:', prompt)
                     }}
                 />
+
+
+                <SeasonalDiscovery />
+
+
 
             </View>
         </SafeAreaView>

@@ -98,13 +98,6 @@ export function ContextPrompt({ onSubmit }: Props) {
                 </Pressable>
             </View>
 
-
-
-
-
-
-
-
         </View>
 
     )
