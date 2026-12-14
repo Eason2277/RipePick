@@ -67,6 +67,20 @@ Gin route/middleware -> handler -> service -> repository or external provider
 6. Verify the contract and behavior. For Go changes, run focused tests, `gofmt`, `go test ./...`, and `go vet ./...` from `backend/` when applicable. Do not claim a check passed unless it was run.
 7. Report changed files, behavior, verification evidence, remaining unknowns, and whether the endpoint is planned, implemented, or verified end to end.
 
+## 6.1 Teaching PostgreSQL Through RipePick
+
+- Whenever you provide SQL during teaching, explain alongside it what the statement reads or changes, the purpose of its key clauses, and what result or impact to expect. For data-changing SQL, explicitly describe which rows or objects it affects and call out any scope condition such as `WHERE`.
+- Before helping with the local PostgreSQL connection, DataGrip, or queries against the development database, read [`docs/LOCAL_POSTGRES.md`](docs/LOCAL_POSTGRES.md) for the verified connection settings and current database state. Treat time-sensitive service status and table contents as snapshots; verify them live when needed.
+- When guiding the project owner, use RipePick backend work to build PostgreSQL fluency alongside Go/Gin skills; do not postpone database learning until after the recommendation API is complete.
+- Use DataGrip when teaching the project owner to write or run SQL in its GUI. For the agent's own live database reads and authorized changes, follow the project skill [`../.agents/skills/ripepick-local-postgres/SKILL.md`](../.agents/skills/ripepick-local-postgres/SKILL.md) and connect directly to `ripepick_dev`.
+- Distinguish the PostgreSQL server from DataGrip: DataGrip is the client; PostgreSQL stores data and executes queries. Confirm the local server is available before troubleshooting DataGrip connection settings.
+- Walk through connection settings one field at a time, explaining host, port, database, user, password, and driver when they arise. Do not assume credentials or tell the learner to weaken authentication; use the exact connection error to choose the next step.
+- Teach one observable concept at a time, connecting each lesson to the current user problem and the request path. Have the learner make or run a focused change, inspect the result, and explain the mechanism before adding the next concept.
+- Use a Cornell-style learning loop: identify a guiding question, capture concise notes tied to the code and SQL, end with a learner-authored summary, and revisit the guiding question from memory in a later step.
+- Introduce PostgreSQL in project order: local database and SQL basics; fruit/source schema; CRUD and constraints; pairing/source relationships; Go database access and service integration; then migrations, transactions, indexes, and query analysis when the project needs them.
+- Do not invent factual seed data. Schema and SQL exercises can proceed with clearly labeled fixtures, while user-visible recommendation records must use identified sources and preserve provenance.
+- Keep the API maturity and handoff state accurate as database-backed behavior is added; learning progress does not imply that the endpoint is complete or production-ready.
+
 ## 7. Verification Guidance
 
 - Add focused tests for behavior changes at the affected layer: service rules, handler HTTP status/body/validation, repository query behavior, and provider failure/fallback mapping as applicable.

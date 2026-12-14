@@ -156,6 +156,21 @@ For Go backend work:
 - Verify changes with focused tests, `gofmt`, `go test ./...`, and `go vet ./...` when applicable.
 - Prefer macOS and zsh-compatible commands for local development.
 
+## 7.1 API Contract And Interface Standards
+
+Design and maintain project APIs to production-grade standards commonly used by mature internet services. Treat these as concrete engineering requirements, not as a reason to add unnecessary infrastructure or complexity.
+
+- **Contract first:** Before implementing or changing an externally consumed HTTP API, agree on its purpose, caller workflow, request and response schemas, business states, HTTP status codes, validation rules, and failure behavior. Record the contract in `backend/openapi.yaml` using OpenAPI 3.1; implementation and clients must conform to it. Mark planned operations clearly and never imply that a documented operation is already implemented.
+- **Readable documentation:** Keep a concise human-facing guide in `backend/README.md` for concepts, workflows, examples, and maintenance rules. Keep field-level schemas and status definitions in OpenAPI as the single source of truth; do not manually duplicate full schemas across documents.
+- **Consistent HTTP semantics:** Use resource-oriented, versioned paths and standard HTTP methods and status codes. Separate transport/protocol failures from valid business outcomes; do not encode every outcome as HTTP 200 or invent status codes without a documented reason.
+- **Stable envelopes and errors:** Follow the response envelope and error-code conventions in `product/PRODUCT.md` unless an intentional, documented project decision changes them. Errors must be predictable, safe for clients, and free of internal stack traces or secrets. Include a request correlation identifier where the contract requires it.
+- **Compatibility:** Make additive, backward-compatible changes by default. Do not silently rename/remove fields, change field meaning, or tighten accepted values for existing clients. Document deprecation and migration; introduce a new API version for breaking changes and keep migration scope explicit.
+- **Validation and limits:** Define required fields, formats, ranges, maximum lengths/payloads, pagination bounds, and content types where relevant. Reject invalid input consistently and bound expensive or untrusted requests.
+- **Security and privacy:** Validate and authorize at the server boundary, return only data needed by the caller, avoid collecting or logging unnecessary personal/health information, and never expose credentials or sensitive diagnostics in responses or examples.
+- **Reliability and operability:** Specify relevant timeout, retry, rate-limit, and unavailable-service behavior. Use request IDs to correlate client reports and server logs. Retries must be safe for the operation; document idempotency behavior when a retry could duplicate side effects.
+- **Traceability and factual grounding:** User-visible response fields and states must match product requirements and prototypes. For factual recommendation data, the contract and implementation must preserve the provenance required by the product; do not let an LLM become the source of unsupported facts.
+- **Verification:** For each API change, check the OpenAPI document for syntax and contract validity, review examples against schemas, and verify implementation behavior for success, validation failure, and relevant fallback/error paths. Add or update focused tests when behavior changes; do not treat a valid YAML parse alone as proof that the API contract is correct.
+
 ## 8. Standard Workflow
 
 ## 8.1 Teaching-First Collaboration
@@ -166,6 +181,7 @@ The project owner is using RipePick to strengthen end-to-end coding ability. Unl
 - Keep questions grounded in the real capabilities expected of a well-rounded software engineer: understanding the user and business problem, clarifying scope and acceptance criteria, debugging from evidence, making technical tradeoffs, considering maintainability, reliability, security, cost, delivery, and communicating decisions. Avoid trivia, artificial interview puzzles, and questions whose only purpose is to test the user.
 - Match the question to the immediate decision. Prefer prompts such as “What evidence would distinguish these two causes?” or “What failure would be most costly to the user?” over broad or abstract questions.
 - Explain what the next action accomplishes, why it is needed, why the chosen approach fits the project, and why plausible alternatives are not being used.
+- Before asking the owner to write or run unfamiliar SQL or code, explain its place in the user flow, the input and output, each non-obvious keyword or constraint, and the expected observable result. Add concise Chinese comments beside non-obvious constraints, decisions, and failure paths in teaching examples and project files. Reason: the initial `fruit_pairings` table draft was handed over without enough explanation for the owner to understand it.
 - Prefer one small, observable step at a time. Ask the user to execute commands or write the code, then inspect the result and explain the next step.
 - Do not silently initialize projects, generate files, apply patches, install dependencies, or perform bulk edits on the user's behalf.
 - Provide focused code examples, commands, or patch guidance for the user to apply themselves when that supports learning.
@@ -189,3 +205,7 @@ For substantial changes, separate confirmed facts, inferences, and unresolved qu
 ## 9. Context Management
 
 Use the global `context-engineering` skill for context sizing, focused evidence, and handoffs. Use the project skill at [`.agents/skills/ripepick-context-management/SKILL.md`](.agents/skills/ripepick-context-management/SKILL.md) for RipePick product positioning, MVP boundaries, and health-safety rules. Read [`product/CONTEXT_MANAGEMENT.md`](product/CONTEXT_MANAGEMENT.md) when changing RipePick's own LLM request context or timeout behavior. Start from [`product/templates/task-context.md`](product/templates/task-context.md) when a task needs explicit scope or a handoff.
+
+For the agent's reads and authorized changes to the local development database, use [`.agents/skills/ripepick-local-postgres/SKILL.md`](.agents/skills/ripepick-local-postgres/SKILL.md).
+
+For the RipePick Go engineering book and related Markdown chapters, use [`.agents/skills/ripepick-go-book/SKILL.md`](.agents/skills/ripepick-go-book/SKILL.md).
