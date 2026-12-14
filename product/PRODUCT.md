@@ -2,7 +2,7 @@
 
 **Document Version**: 1.1  
 **Status**: Draft  
-**Last Updated**: 2026-11-03<br>
+**Last Updated**: 2026-12-06<br>
 **Author**: Friday  
 **License**: MIT (planned)
 
@@ -35,6 +35,10 @@
 RipePick is an **AI-first personal healthy-eating decision assistant centered on fruits**. It helps people who regularly eat fruit make practical choices based on their current eating situation, time, season, location, and personal goals. A user describes a situation such as "I had a heavy meal last night. What should I eat for breakfast this morning?" and RipePick returns a fruit recommendation with a suitable breakfast pairing, explanation, portion guidance, alternatives, and relevant cautions.
 
 RipePick is not a shopping platform and does not provide medical diagnosis or treatment. The MVP validates whether users find this kind of contextual, actionable guidance more useful than general search or a static fruit encyclopedia.
+
+The consumer product is a downloadable, installable app for iPhone and mainstream Android phones. The MVP validates the core recommendation flow on real mobile devices; a web build may serve development previews but is not a required public entry point. Android device compatibility, test distribution, and public release channels require validation and a later decision.
+
+The long-term audience is global. Initial content and MVP validation focus on users in mainland China; nutrition and seasonality records must retain their source and geographic scope. Regional content must not be presented as globally applicable.
 
 ### 1.2 Core Value Proposition
 
@@ -717,6 +721,8 @@ CREATE INDEX idx_fruits_name ON fruits USING gin(to_tsvector('simple', name));
 CREATE INDEX idx_fruits_taste ON fruits USING gin(taste_profile);
 ```
 
+This is the broader target model, not the currently applied MVP schema. The live development snapshot and versioned changes are in [`backend/db/schema.sql`](../backend/db/schema.sql) and [`backend/db/migrations/`](../backend/db/migrations/). In the current MVP data, unknown nutrition remains `NULL`; sourced values retain the source record ID and precise food description. An empty or missing value must not be treated as a measured zero.
+
 #### 8.2.2 fruit_seasons
 
 ```sql
@@ -837,6 +843,14 @@ Error responses:
 
 ### 9.3 Endpoints
 
+#### MVP recommendation contract
+
+The first implementation uses the synchronous JSON endpoint `POST /api/v1/recommendations` so the MVP can validate the full recommendation flow without making streaming infrastructure a prerequisite. Its request, response, clarification/session behavior, and error schemas are maintained in [`backend/openapi.yaml`](../backend/openapi.yaml); that OpenAPI document is the field-level contract.
+
+The request may omit `session_id` to start a temporary conversation session. The response returns the server-issued identifier, which the client sends with later turns so clarification answers and follow-up requests can use the relevant context. A session is not an account or long-term health profile. The exact retention and expiration policy must be decided and disclosed before production; clients must be able to restart when a session is unknown or expired.
+
+The JSON operation returns a complete result. SSE remains a later user-experience enhancement and must preserve the same business semantics and safety constraints if introduced.
+
 #### 9.3.1 GET /fruits
 
 List fruits with optional filters.
@@ -955,9 +969,9 @@ Get seasonal calendar.
 }
 ```
 
-#### 9.3.4 POST /agent/chat
+#### 9.3.4 POST /agent/chat (future streaming enhancement)
 
-AI chat endpoint. Returns Server-Sent Events (SSE) stream.
+Future conversational endpoint for Server-Sent Events (SSE). It is not required for the MVP recommendation vertical slice; the initial MVP contract is the synchronous JSON endpoint documented above. If/when this streaming endpoint is implemented, it must preserve the same session continuity, structured-data grounding, health boundaries, and error/fallback semantics.
 
 **Request**:
 
@@ -1105,7 +1119,7 @@ The primary entry point for the MVP is contextual input and recommendation. Seas
 ### Future Phases
 
 - **Phase 4**: User accounts, personalization
-- **Phase 5**: iOS App Store release (React Native + Expo)
+- **Phase 5**: Public iPhone and Android app distribution (channels and timing to be decided)
 - **Phase 6**: Community features, price data
 - **Phase 7**: Multi-language (English), international fruit database
 
