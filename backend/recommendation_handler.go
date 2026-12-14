@@ -6,6 +6,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// createRecommendation 是 POST /api/v1/recommendations 路由对应的 HTTP 处理函数。
+// Gin 收到请求后会调用它；它从请求体读取并校验输入，再把 HTTP 响应写回客户端。
+// 目前推荐 Service 尚未接入，因此有效请求暂时返回 503（服务暂不可用）。
 func createRecommendation(c *gin.Context) {
 	// 生成一个请求编号
 	requestID, err := newRequestID()

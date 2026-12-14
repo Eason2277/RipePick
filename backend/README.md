@@ -46,6 +46,10 @@ Content-Type: application/json
 
 完整字段、约束、示例和状态码见 OpenAPI 契约，不要在本指南重复维护字段定义。
 
+## 本地 PostgreSQL
+
+本地开发数据库的 DataGrip 与 `psql` 连接方法、已核验的数据库和表结构，见[本地 PostgreSQL 连接说明](docs/LOCAL_POSTGRES.md)。
+
 ## 产品与事实边界
 
 - 推荐服务提供一般性健康饮食信息，不作疾病诊断、治疗或医疗级饮食处方。
