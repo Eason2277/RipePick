@@ -2,9 +2,11 @@
 
 **Document Version**: 1.1  
 **Status**: Draft  
-**Last Updated**: 2026-12-06<br>
+**Last Updated**: 2026-12-20<br>
 **Author**: Friday  
 **License**: MIT (planned)
+
+> **当前产品方向（2026-12-20 项目负责人定案）**：RipePick 是给大学生和青年上班族用的早餐决策工具——点选家里有什么，10 秒拼出一顿搭配合理、能直接吃的早餐，缺的进购物清单；时令只做排序、替换和决定买什么。在家吃是主线场景，路上/工位/教室也要接住；水果是主角，蔬菜只是配菜；合理搭配是主线，新鲜度/防放坏是从属项，不得为了清库存牺牲搭配合理性。主要做 iOS 和安卓移动端，Mac 不是目标。原则：产品排前面练手顺带；已有食材为主、购物清单为辅；点选为主、对话兜底；Agent 是后台能力层，不是前台定位。本文是早期长篇设想，其中与上述方向冲突的内容（AI-first 对话助手、时令百科优先、开发者与开源社区并列价值主张等）已被取代，不再作为 MVP 排期依据。产品思路原文见 [PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md)，正式决策见 [决策记录 0001](../docs/decisions/0001-product-positioning.md)、[0002](../docs/decisions/0002-positioning-refinement.md)、[0003](../docs/decisions/0003-product-direction-decisions.md)，MVP 基线见 [MVP_BRIEF.md](MVP_BRIEF.md)。
 
 ---
 
@@ -32,11 +34,11 @@
 
 **Product name:** RipePick; **Chinese name:** 果时选 (confirmed by the project owner on 2026-11-03). “果” refers to fruit, “时” connects ripeness and the user's current eating situation, and “选” corresponds to Pick. This is a naming decision, not a change to the product scope or technical direction. Trademark availability has not been confirmed.
 
-RipePick is an **AI-first personal healthy-eating decision assistant centered on fruits**. It helps people who regularly eat fruit make practical choices based on their current eating situation, time, season, location, and personal goals. A user describes a situation such as "I had a heavy meal last night. What should I eat for breakfast this morning?" and RipePick returns a fruit recommendation with a suitable breakfast pairing, explanation, portion guidance, alternatives, and relevant cautions.
+RipePick is a **breakfast decision tool for college students and young office workers who keep fruit at home or in a dorm and are rushed in the morning** (audience settled 2026-12-20, [decision 0003](../docs/decisions/0003-product-direction-decisions.md); not expanded to teenagers, children, or older adults as core users, and not narrowed further by living arrangement). The user taps what's already on hand (the tap pool should be as complete as possible), which scenario today is — eating at home/dorm is the main scenario, portable on the way or at a desk/classroom must also be covered — and any dietary restrictions, and gets a ready-to-eat, sensibly paired breakfast in about 10 seconds; the time tier follows from the scenario rather than being asked separately, and missing ingredients go onto a shopping list. Fruit is the lead and vegetables are only a side in the pairing. Sensible pairing is the main line; freshness/anti-spoilage is subordinate and must not override pairing quality — it only orders equally good options, and fruit spoiled enough to hurt taste is not recommended. Seasonality only ranks what's at home, suggests substitutes, and decides what goes on the shopping list — decision-making is the main line, seasonal knowledge is supporting. An agent layer works in the background (parsing free-text fallback input, generating pairings and explanations, substitution, shopping-list generation); tap-to-select is the front door and conversation is only a fallback. See [PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md) for the owner's product thinking and [decision 0001](../docs/decisions/0001-product-positioning.md) for the formal decision.
 
-RipePick is not a shopping platform and does not provide medical diagnosis or treatment. The MVP validates whether users find this kind of contextual, actionable guidance more useful than general search or a static fruit encyclopedia.
+RipePick is not a shopping platform, not a general AI chat assistant, and does not provide medical diagnosis or treatment. The MVP validates whether rushed users will tap what's at home in exchange for a breakfast they don't have to think about — and actually eat it — starting with a manual concierge test before further development (see [VALIDATION_PLAN.md](VALIDATION_PLAN.md)).
 
-The consumer product is a downloadable, installable app for iPhone and mainstream Android phones. The MVP validates the core recommendation flow on real mobile devices; a web build may serve development previews but is not a required public entry point. Android device compatibility, test distribution, and public release channels require validation and a later decision.
+The consumer product is primarily a mobile app for iOS and Android; Mac is not a target. The current stack (Expo/React Native frontend, Go/Gin + Postgres backend) is feasible and stays; a web build is only for development previews, not a required public entry point. The MVP validates the core recommendation flow on real mobile devices. Android device compatibility, test distribution, and public release channels require validation and a later decision.
 
 The long-term audience is global. Initial content and MVP validation focus on users in mainland China; nutrition and seasonality records must retain their source and geographic scope. Regional content must not be presented as globally applicable.
 
@@ -44,13 +46,15 @@ The long-term audience is global. Initial content and MVP validation focus on us
 
 | For | Value |
 |-----|-------|
-| **Consumers** | Turn a vague healthy-eating goal into a clear, practical fruit and breakfast plan through a simple conversation. |
-| **Developers** | A production-grade, open-source reference implementation of Go + Gin + React Native + AI Agent architecture. |
-| **Open Source Community** | A well-documented, modern full-stack project demonstrating real-world AI integration patterns. |
+| **Consumers** | Tap what's at home and get a ready-to-eat breakfast in 10 seconds, with missing ingredients collected into a shopping list. |
+| **Developers** *(secondary)* | A reference implementation of Go + Gin + React Native + agent architecture, built along the way. |
+| **Open Source Community** *(secondary)* | A documented full-stack project, if and when the product earns it. |
+
+The product comes first and learning is a byproduct: the developer and open-source rows are secondary outcomes, not part of the product positioning, and they do not drive prioritization.
 
 ### 1.3 Elevator Pitch
 
-> "Not sure what fruit to eat today? Tell RipePick about your situation. It helps you choose a fruit and breakfast pairing that fits your goal, explains why, and shows you how to make a better everyday choice."
+> "Fridge full of fruit, no time to think? Tap what's on hand and where you're eating, and RipePick turns it into a sensibly paired breakfast in 10 seconds — keeping a shopping list of what's missing, guided by what's in season."
 
 ---
 
@@ -87,7 +91,8 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 | Seasonal lookup by month | ✅ | ✅ |
 | Fruit detail (nutrition, tips) | ✅ | ✅ |
 | Regional seasonality | ✅ (SFG only) | ✅ |
-| Conversational query | ❌ | ✅ (core differentiator) |
+| Tap what's at home → breakfast in 10 seconds | ❌ | ✅ (core differentiator) |
+| Conversational query | ❌ | Fallback entry only (agent parsing) |
 | Taste-based recommendation | ❌ | ✅ |
 | Multi-constraint query (e.g., "sour + July + budget-friendly") | ❌ | ✅ |
 | Personalized preferences | ❌ | ✅ (Phase 2) |
@@ -110,15 +115,17 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 | Attribute | Detail |
 |-----------|--------|
 | **Name** | 小王 |
-| **Age** | 25-35 |
+| **Age** | College students and young office workers (settled 2026-12-20; not expanded to teenagers/children/older adults as core users) |
 | **Location** | Tier 1-2 Chinese cities (北上广深杭) |
-| **Occupation** | Office worker, some cooking at home |
+| **Occupation** | Student or office worker; dorm/shared housing common — little or no kitchen, small fridge space |
 | **Tech literacy** | High — uses apps for everything |
-| **Pain point** | Eats fruit regularly but does not know how to choose fruit for a specific meal, time, season, or recent eating situation. |
-| **Behavior** | Opens the app when planning breakfast or making a daily food choice. Describes the situation in natural language and wants a practical answer. |
-| **Goal** | Make healthier everyday choices with less uncertainty and gradually build personal food-management knowledge. |
+| **Pain point** | Keeps fruit at home but gets stuck on "what goes with this fruit to make it a meal?" — especially on rushed weekday mornings, with fruit about to go bad. |
+| **Behavior** | Breakfast scenario varies: at home/dorm, portable on the way, or at a desk/classroom; morning time is unstable. Will tap what's on hand, the scenario, and any restrictions (time tier follows the scenario); will not type out a description, fill in dates, or wait through a conversation. Buys fruit, forgets it in the fridge, and finds it close to spoiling. |
+| **Goal** | A ready-to-eat, sensibly paired breakfast from what's already on hand, fitting today's scenario (home is the main scenario), decided in about 10 seconds, plus a shopping list for what's missing. Freshness only orders equally good options. |
 
-### 3.2 Secondary Persona: "The Health-Conscious Planner"
+### 3.2 Secondary Persona: "The Health-Conscious Planner" (not an MVP primary user)
+
+Family meal planning is a weekend shopping scenario. It may be served later through the shopping list, but it is not who the MVP is built or validated for.
 
 | Attribute | Detail |
 |-----------|--------|
@@ -129,7 +136,9 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 | **Behavior** | Plans breakfasts or family meals and looks for clear, trustworthy general guidance. |
 | **Goal** | Make sensible food choices for the household without needing specialist nutrition knowledge. |
 
-### 3.3 Tertiary Persona: "The Developer / Tech Enthusiast"
+### 3.3 Learning Goal (removed from product positioning): "The Developer / Tech Enthusiast"
+
+This is the project owner's personal learning goal, not a product user. It is recorded here for context only and must not drive product prioritization; the product comes first and learning is a byproduct.
 
 | Attribute | Detail |
 |-----------|--------|
@@ -140,6 +149,8 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 ---
 
 ## 4. Functional Requirements
+
+**Current priority (2026-12-18, refined 2026-12-20 in [decision 0003](../docs/decisions/0003-product-direction-decisions.md), supersedes the ordering below):** sensible breakfast pairing is the main line; freshness/anti-spoilage is subordinate (three guardrails: track only fruit and breakfast ingredients, three coarse freshness tiers with no exact day counts or purchase-date entry, and cut any inventory feature that does not change tomorrow's recommendation). Vegetables are only a pairing side, not a seasonal-vegetable line. Whether nutrition structure or tastiness ranks first in pairing quality is still undecided. the core journey is tap what's at home → breakfast pairing from existing ingredients → shopping list, with seasonality ranking and substituting. FR-1/FR-2/FR-3 (seasonal browsing, fruit detail, filtering/search) are supporting capabilities and later work, not the main line. FR-4's conversational assistant is demoted to a fallback entry point; the agent layer's role, phased route (rules first, LLM later, tool-using agent last), guardrails, and fallbacks are defined in [docs/agent/AGENT_DESIGN.md](../docs/agent/AGENT_DESIGN.md), which governs where this chapter conflicts with it. The FR texts below are kept as reference material; do not schedule from their original priorities.
 
 ### 4.1 FR-1: Seasonal Fruit Browsing
 
@@ -193,10 +204,10 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 - Search supports fuzzy matching for Chinese characters
 - Empty state gracefully handled with suggestions
 
-### 4.4 FR-4: AI Conversational Assistant
+### 4.4 FR-4: Free-Text Fallback Entry (agent parsing)
 
-**Priority**: P0 (MVP, core differentiator)  
-**Description**: Users shall be able to describe a current eating situation or health-oriented food goal in natural language and receive a practical fruit and breakfast pairing recommendation.
+**Priority**: P1 fallback (demoted 2026-12-18; formerly P0 conversational assistant)  
+**Description**: Tap-to-select is the primary entry. As a fallback, users may describe a situation in natural language (e.g. "I had a heavy meal last night"), and the background agent parses it into the same structured conditions (ingredients at home, time, restrictions) that feed the core pairing flow. RipePick is not a general AI chat assistant; intent categories below that are unrelated to the breakfast decision (seasonal browsing, taste/nutrition lookup, comparison, chitchat) are out of MVP scope. Agent design authority: [docs/agent/AGENT_DESIGN.md](../docs/agent/AGENT_DESIGN.md).
 
 **Detailed Requirements**:
 - **FR-4.1** — Chat interface with message history within a session
@@ -216,7 +227,7 @@ The global fresh fruits market was valued at approximately $580 billion in 2024 
 - **FR-4.3** — Agent responses shall cite specific fruit and pairing data from the database when making factual claims
 - **FR-4.4** — Agent shall gracefully handle out-of-scope questions ("今天天气怎么样？" → polite redirection)
 - **FR-4.5** — The assistant shall show a clear loading state; streaming response is an experience enhancement for the MVP
-- **FR-4.6** — Agent maintains conversation context within a session and remembers the current recommendation context
+- **FR-4.6** — Within a fallback session, the agent retains the parsed conditions and current recommendation context so clarification answers apply to the same decision
 - **FR-4.7** — Agent shall provide a practical recommendation, not only a list of fruit facts
 - **FR-4.8** — Agent shall avoid medical diagnosis and claims such as "detox" or guaranteed effects from a food choice
 
@@ -1061,6 +1072,8 @@ The primary entry point for the MVP is contextual input and recommendation. Seas
 
 ## 11. Development Phases
 
+**Superseded schedule (2026-12-18):** development no longer starts with these phases. The current order is: (1) manual concierge validation with 8–12 users over 5 weekday mornings ([VALIDATION_PLAN.md](VALIDATION_PLAN.md)); (2) implementation in the order tap-to-select/"my fridge" → rules-based pairing → shopping list → free-text fallback and agent last, gated on validation results ([decision 0001](../docs/decisions/0001-product-positioning.md)). The phase tables below are historical reference only — in particular, building the seasonal encyclopedia first and the assistant second no longer reflects the plan.
+
 ### Phase 1: MVP Foundation (Weeks 1-2)
 
 **Goal**: Establish trustworthy fruit data and the basic browsing and recommendation foundations.
@@ -1152,6 +1165,8 @@ The primary entry point for the MVP is contextual input and recommendation. Seas
 | Unsafe or unsupported health claims | 0 tolerated in release set | 0 tolerated in release set |
 
 ### 13.2 Learning Metrics (Personal)
+
+These are the owner's personal learning goals. They are not part of the product positioning and do not enter product prioritization; the product comes first and learning is a byproduct.
 
 | Metric | Target |
 |--------|--------|

@@ -5,7 +5,7 @@ description: Write and revise RipePick's Markdown Go engineering book from verif
 
 # RipePick Go 实战写书
 
-用本技能维护 `book/GO_BOOK_DRAFT.md` 及后续分章 Markdown。先阅读全局 `apply-magellan-leadership` 技能中与编程教学有关的部分，采用其“目标—操作—原理—可观察结果—边界”学习方式；历史人物故事只在有可靠史料且确实帮助理解工程问题时出现，不把比喻当作技术证据。
+用本技能维护 `docs/learning/GO_BOOK_DRAFT.md` 及后续分章 Markdown（学习材料已归入 `docs/learning/`，与产品、技术文档分开）。先阅读全局 `apply-magellan-leadership` 技能中与编程教学有关的部分，采用其“目标—操作—原理—可观察结果—边界”学习方式；历史人物故事只在有可靠史料且确实帮助理解工程问题时出现，不把比喻当作技术证据。
 
 ## 写作定位
 
@@ -16,10 +16,10 @@ description: Write and revise RipePick's Markdown Go engineering book from verif
 
 ## 事实与代码边界
 
-- 写作前核对 `product/PRODUCT.md`、`product/MVP_BRIEF.md`、`backend/openapi.yaml` 及本章涉及的当前 Go/SQL 文件，保留用户已有改动。用“已实现、已写但未接入、计划、示意代码”标记状态；编译通过、SQL 可执行、接口可用、产品有价值是不同层次的证据。
+- 写作前核对 `product/PRODUCT_DIRECTION.md`、`docs/decisions/0001-product-positioning.md`、`product/MVP_BRIEF.md`、`backend/openapi.yaml`（`product/PRODUCT.md` 仅作长期背景，早期 AI-first 内容已被 2026-12-18 定位决定取代） 及本章涉及的当前 Go/SQL 文件，保留用户已有改动。用“已实现、已写但未接入、计划、示意代码”标记状态；编译通过、SQL 可执行、接口可用、产品有价值是不同层次的证据。
 - 代码摘录必须与仓库一致，注明相对文件路径；教学改写要标为示例，并解释输入来源、状态变化、输出去向及失败路径。不要给尚未完成的函数编造运行结果。
 - 涉及 Go 标准库、Gin、PostgreSQL、AI 平台或行业现状时，优先引用当时有效的官方文档；时效性内容标注核对日期和适用版本。把稳定原理与容易变化的 API、模型、价格、平台能力分开写。
-- AI 章节将模型定位为意图理解和语言组织的一环；水果、营养、季节、搭配及安全事实来自结构化数据和明确来源。覆盖工具调用、校验、超时、无结果、降级、评估和可观测性时，说明 RipePick 哪些仍待实现。
+- AI 章节将 Agent 定位为后台能力层（点选为主、对话兜底，规则优先、LLM 后置，见 `docs/agent/AGENT_DESIGN.md`），模型负责自由输入解析与语言组织；水果、营养、季节、搭配及安全事实来自结构化数据和明确来源。覆盖工具调用、校验、超时、无结果、降级、评估和可观测性时，说明 RipePick 哪些仍待实现。
 - 遵守项目健康边界：不写疾病诊断、治疗或“水果抵消油腻”等断言，不把一般膳食指南说成个人处方。
 
 ## 每章最小成品

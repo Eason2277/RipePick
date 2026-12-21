@@ -3,7 +3,7 @@
 > Updated: 2026-10-07
 > Purpose: preserve the current product, design, and frontend decisions so the next conversation can continue without replaying the prior discussion.
 
-> Historical snapshot: this handoff predates the current repository layout and frontend initialization. Its `docs/` paths and status statements may be stale; use `../AGENTS.md`, `PRODUCT.md`, `MVP_BRIEF.md`, and the current source tree as authoritative.
+> Historical snapshot: this handoff predates the current repository layout and frontend initialization. Its `docs/` paths and status statements may be stale; use `../../AGENTS.md`, `../../product/PRODUCT.md`, `../../product/MVP_BRIEF.md`, and the current source tree as authoritative.
 
 ## Current Objective
 
@@ -34,7 +34,7 @@ Product boundaries:
 - Factual recommendations must come from structured fruit and pairing data. The LLM may interpret intent and organize the response, but must not invent facts.
 - Design and implementation must cover loading, clarification, no-match, and AI-unavailable states.
 
-Read `PRODUCT.md` and `MVP_BRIEF.md` before making new product, design, architecture, or implementation decisions.
+Read `../../product/PRODUCT.md` and `../../product/MVP_BRIEF.md` before making new product, design, architecture, or implementation decisions.
 
 ## Confirmed Technical Direction
 
@@ -42,7 +42,7 @@ Read `PRODUCT.md` and `MVP_BRIEF.md` before making new product, design, architec
 - The user accepts React Native and TypeScript as the frontend direction.
 - iOS and iPadOS are first-class targets.
 - macOS should remain a technical compatibility target, including for a test build.
-- `PRODUCT.md` currently specifies React Native + Expo + TypeScript + Expo Router. This is the existing product-document direction, not yet an initialized frontend project.
+- `../../product/PRODUCT.md` currently specifies React Native + Expo + TypeScript + Expo Router. This is the existing product-document direction, not yet an initialized frontend project.
 - React Native on iOS/iPadOS can share most business logic, state, API, and components. macOS requires the `react-native-macos` platform/project and may need platform-specific navigation, window behavior, permissions, native modules, and styling.
 - Do not silently rewrite the product documents until the actual toolchain decision is made.
 
@@ -77,8 +77,8 @@ The HTML/CSS versions are visual exploration and should not be treated as the pr
 
 Product and scope:
 
-- `PRODUCT.md` - broad product requirements, architecture, API direction, and long-term phases.
-- `MVP_BRIEF.md` - current MVP boundary and acceptance baseline.
+- `../../product/PRODUCT.md` - broad product requirements, architecture, API direction, and long-term phases.
+- `../../product/MVP_BRIEF.md` - current MVP boundary and acceptance baseline.
 - `docs/CONTEXT_MANAGEMENT.md` - context rules for LLM request construction and timeout work.
 - `.agents/skills/ripepick-context-management/SKILL.md` - RipePick positioning and safety guidance.
 

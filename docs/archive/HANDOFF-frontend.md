@@ -17,8 +17,8 @@
 - 前端位于 `frontend/`，使用 Expo SDK `~57.0.27`、React Native、TypeScript 与 Expo Router。
 - 用户已在本地启动开发服务，浏览器地址为 `http://localhost:8081/`。
 - 本对话实际检查了页面：主输入卡片正常显示，导航目前在页面顶部，内容为 `Expo Starter / Home / Explore / Docs`，不是底部导航。
-- Web 文件 [`src/components/app-tabs.web.tsx`](../src/components/app-tabs.web.tsx) 使用 `expo-router/ui` 自定义 Tabs。其 TabList 使用绝对定位，但缺少 `bottom` 定位，并仍包含 Expo 模板品牌和 Docs 链接。
-- 通用/原生组件 [`src/components/app-tabs.tsx`](../src/components/app-tabs.tsx) 使用 `NativeTabs`。导航文件选择由平台后缀处理，因此浏览器改动应落在 `.web.tsx` 文件。
+- Web 文件 [`src/components/app-tabs.web.tsx`](../../frontend/src/components/app-tabs.web.tsx) 使用 `expo-router/ui` 自定义 Tabs。其 TabList 使用绝对定位，但缺少 `bottom` 定位，并仍包含 Expo 模板品牌和 Docs 链接。
+- 通用/原生组件 [`src/components/app-tabs.tsx`](../../frontend/src/components/app-tabs.tsx) 使用 `NativeTabs`。导航文件选择由平台后缀处理，因此浏览器改动应落在 `.web.tsx` 文件。
 - 路由组为 `src/app/(tabs)/`，包含首页 `index.tsx` 和探索页 `explore.tsx`；组名不会出现在 URL 中，两个页面地址分别是 `/` 与 `/explore`。
 - 对话中已经给用户一份可替换 `app-tabs.web.tsx` 的 Web 底栏示例：`TabList` 绝对定位至 `bottom: 0`，使用“首页 / 探索”两个触发项、主题色选中态和底部栏样式。用户尚未确认已应用。
 

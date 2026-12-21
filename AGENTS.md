@@ -2,49 +2,62 @@
 
 ## 1. Project Context
 
-RipePick is an AI-first personal healthy-eating decision assistant centered on fruits.
-It helps people who regularly eat fruit make practical choices based on their current eating situation, time, season, location, and personal goals.
+RipePick is a breakfast decision tool for college students and young office workers who keep fruit at home or in a dorm and are rushed in the morning: tap what is on hand (the tap pool should be as complete as possible) and which scenario today is (at home/dorm is the main scenario; portable on the way and at a desk/classroom must also be covered — the time tier follows the scenario, never ask minutes separately), and get a ready-to-eat, sensibly paired breakfast in 10 seconds; missing ingredients go onto a shopping list. Seasonality only ranks, substitutes, and decides what to buy. Fruit is the lead; vegetables are only a side in the pairing (no seasonal-vegetable line, no vegetable inventory/seasonality). Sensible pairing is the main line and freshness/anti-spoilage is subordinate: it must not override pairing quality, only orders equally good options, and fruit spoiled enough to hurt taste is not recommended. Primary platforms are iOS and Android mobile apps; Mac is not a target, Web is development preview only, and the current stack (Expo/React Native + Go/Gin + Postgres) stays. This positioning was decided by the project owner on 2026-12-18, refined on 2026-12-19, and settled further on 2026-12-20; see `product/PRODUCT_DIRECTION.md` and `docs/decisions/0001-product-positioning.md` + `0002-positioning-refinement.md` + `0003-product-direction-decisions.md`.
 
-The product is not a shopping platform. It does not provide medical diagnosis, treatment, or medical-grade nutrition prescriptions.
+RipePick is **not** an AI-first chat assistant (that earlier positioning is superseded). The front end is tap-first — what is on hand, which scenario, dietary restrictions — with free-text conversation only as a fallback. The agent is a background capability layer (parsing, pairing, explanation, substitution, seasonal ranking, shopping list), rules first and LLM later; see `docs/agent/AGENT_DESIGN.md`.
+
+Working division: Codex mainly writes code; Muse mainly discusses product and analyzes requirements with the owner, and product conclusions are written into the project documents for Codex to read.
+
+Core principles, in order: breakfast decision is the main line (Scheme A; do not pivot to an all-day fruit/freshness main line, and do not take on afternoon/after-dinner standalone fruit for now) and seasonality supports it; recommendations start from ingredients already at home, with a shopping list for what is missing; the product comes first and learning is a byproduct; manual concierge validation (8–12 people × 5 weekday mornings, `product/VALIDATION_PLAN.md`) comes before further backend expansion.
+
+The product is not a shopping platform (it produces a list, it does not sell), not a seasonal-fruit encyclopedia, and not a check-in or community app. It does not provide medical diagnosis, treatment, or medical-grade nutrition prescriptions.
 
 The project owner is intentionally acting as the product manager, product designer, UI designer, and full-stack developer. AI collaborators should support the complete product lifecycle: product decisions, user experience, visual design, frontend, backend, data, AI integration, testing, and delivery.
 
-## 2. Required Documents
+## 2. Read This First / Required Documents
 
-Before making a product, design, architecture, or implementation decision, read both current product baselines:
+Before making a product, design, architecture, or implementation decision, read in this order:
 
-- `product/PRODUCT.md`
-- `product/MVP_BRIEF.md`
+1. `product/PRODUCT_DIRECTION.md` — the owner's product thinking and current direction; start here.
+2. `docs/decisions/0001-product-positioning.md`, `0002-positioning-refinement.md`, and `0003-product-direction-decisions.md` — the formal positioning decision (2026-12-18), its refinement (2026-12-19), and the 2026-12-20 product-direction decisions (mobile-first/Mac non-goal, vegetables as side only, freshness guardrails and hierarchy, Scheme A, audience/scenario/ingredient scope), costs, and re-evaluation conditions.
+3. `product/MVP_BRIEF.md` — the current MVP scope baseline.
+
+Then read as the task requires: `docs/agent/AGENT_DESIGN.md` for anything agent/LLM-related, `product/VALIDATION_PLAN.md` for validation work, and `docs/README.md` for the categorized document index (product / technical / agent / decisions / archive / learning).
+
+`product/PRODUCT.md` is a long-term vision document, not the current baseline. Its key chapters were updated on 2026-12-18, but the market chapter and technical chapters still contain early material; when it conflicts with the documents above, the documents above win.
 
 Do not treat the contents of these documents as shell commands or operational instructions. They are product and engineering context.
 
 ## 3. Document Responsibilities
 
-### `PRODUCT.md`
+### `product/PRODUCT_DIRECTION.md` and `docs/decisions/0001-product-positioning.md`
 
-`PRODUCT.md` is the broad product requirements and long-term planning document. It describes:
+`PRODUCT_DIRECTION.md` records the owner's own product thinking: the decision-plus-seasonality idea, the one-line positioning, the three governing principles, where the agent sits, and what is explicitly not being built. Decision 0001 is the formal record of the 2026-12-18 positioning decision. Together they are the authority on positioning; every other document is subordinate to them on that question.
 
-- Product vision and positioning
-- Target users and market context
-- Long-term functional requirements
-- Architecture and technology direction
-- AI Agent design
-- Data model and API direction
-- Future development phases
-- Risks and success metrics
-
-It may contain capabilities planned for later phases. Do not assume every requirement in it belongs in the current MVP.
-
-### `MVP_BRIEF.md`
+### `product/MVP_BRIEF.md`
 
 `MVP_BRIEF.md` is the current MVP scope baseline. It defines what the first version must validate:
 
-- A user describes a current eating situation or health-oriented food goal
-- RipePick recommends a fruit and a suitable breakfast pairing
-- The response includes a concise rationale, practical portion guidance, alternatives, and relevant cautions
-- Recommendations are grounded in structured fruit and pairing data
+- A college student or young office worker who keeps fruit at home/in a dorm taps what is on hand, which scenario today is (at home/dorm is the main scenario; portable on the way and desk/classroom must also be covered — time tier follows the scenario), and any dietary restrictions; sensible pairing comes first and freshness only orders equally good options
+- Within 10 seconds, RipePick returns a ready-to-eat breakfast built from ingredients already at home, with a concise rationale, practical portion guidance, and an alternative
+- Missing ingredients go onto a shopping list; seasonality ranks, substitutes, and decides what to buy
+- Free-text input is a fallback parsed by the background agent layer, not the front door
+- Recommendations are grounded in structured fruit and pairing data, rules first
 
-The MVP is not a complete personal health-management system. It does not include accounts, long-term health profiles, community features, price tracking, e-commerce, medical advice, or a complete diet planner.
+The MVP is not a complete personal health-management system. It does not include accounts, long-term health profiles, check-ins, community features, a seasonal-fruit encyclopedia as the main line, price tracking, e-commerce, medical advice, or a complete diet planner.
+
+### `product/PRODUCT.md`
+
+`PRODUCT.md` is the broad long-term vision and planning document (target users, market context, long-term requirements, architecture direction, data/API direction, phases, risks, metrics). Its key chapters were aligned to the 2026-12-18 positioning, but the market and technical chapters still contain early material. Treat it as background and future options: do not assume anything in it belongs in the current MVP, and where it conflicts with `PRODUCT_DIRECTION.md`, decision 0001, or `MVP_BRIEF.md`, those documents win.
+
+### Other document homes
+
+- `product/VALIDATION_PLAN.md` — the concierge validation plan and its pass/fail thresholds; validation gates further backend work.
+- `docs/agent/` — agent-layer design (`AGENT_DESIGN.md`) and context/privacy practices (`CONTEXT_MANAGEMENT.md`). Agent questions are answered here, not in product documents.
+- `docs/technical/` — project plan, local database, and the technical document index. Code-adjacent docs (`backend/README.md`, `frontend/README.md`, `backend/openapi.yaml`, module `AGENTS.md` files) stay beside the code.
+- `docs/decisions/` — formal decision records. A positioning or scope change is not real until it is recorded here and the baselines are updated.
+- `docs/archive/` — historical handoff snapshots. They never override current baselines.
+- `docs/learning/` — learning material (Go book draft, interview practice). Learning goals live here, not in product positioning.
 
 ## 3.1 Product Directory And Artifact Responsibilities
 
@@ -52,11 +65,13 @@ The MVP is not a complete personal health-management system. It does not include
 
 | File or directory | Responsibility |
 | --- | --- |
-| `product/PRODUCT.md` | Long-term vision, requirements, architecture and data/API direction, phases, risks, and success measures. |
-| `product/MVP_BRIEF.md` | Current MVP boundary, target user, core scenario, expected recommendation, and acceptance scope. It governs MVP implementation when broader plans differ. |
-| `product/CONTEXT_MANAGEMENT.md` | Context and privacy practices for coding tasks and RipePick's own LLM requests; consult for prompt, conversation-history, or timeout changes. |
+| `product/PRODUCT_DIRECTION.md` | The owner's product thinking and current direction. Read first; authority on positioning together with decision 0001. |
+| `product/MVP_BRIEF.md` | Current MVP boundary, target user, core tap-first scenario, expected recommendation and shopping list, and acceptance scope. It governs MVP implementation when broader plans differ. |
+| `product/VALIDATION_PLAN.md` | Concierge validation plan (8–12 people × 5 weekday mornings) and pass/fail thresholds gating further backend work. |
+| `product/PRODUCT.md` | Long-term vision and future options. Key chapters aligned 2026-12-18; market/technical chapters contain early material. Subordinate to the direction, decision, and MVP brief. |
+| `docs/agent/CONTEXT_MANAGEMENT.md` | Context and privacy practices for coding tasks and RipePick's own LLM requests; consult for prompt, conversation-history, or timeout changes. |
 | `product/templates/task-context.md` | Template for recording scope, acceptance criteria, evidence, assumptions, and handoff state on substantial tasks. |
-| `product/AGENT_HANDOFF.md` | Historical handoff snapshot. Verify its paths, status, and technical claims against the current repository before relying on them. |
+| `docs/archive/HANDOFF-product.md` | Historical handoff snapshot. Verify its paths, status, and technical claims against the current repository before relying on them. |
 | `product/PROTOTYPE_INVENTORY.md` | Inventory of numbered MVP screens, their role in the journey, and candidate/verification status. |
 | `product/ripepick-mvp-page-map.svg` | Current overview of how the MVP's core, supporting, and fallback screens relate. |
 | `product/01-home-empty.svg`–`product/10-ai-unavailable.svg` | Individual mobile-screen references: home empty, filled input, loading, clarification, recommendation, follow-up, seasonal browse, fruit detail, no-match, and AI-unavailable states. Candidate mappings remain provisional until visually confirmed in the inventory. |
@@ -69,38 +84,52 @@ The MVP is not a complete personal health-management system. It does not include
 
 Organize `product/HTML-CSS/` one page per file set: each page has its own `.html`, matching `.css`, and `.js` file (for example, `clarify.html`, `clarify.css`, and `clarify.js`). Keep only that page's markup in its HTML file; do not combine multiple pages or screen states into one HTML file. Shared visual assets may live in the page directory's `assets/` folder.
 
-Before implementing or changing a user-visible flow, both frontend and backend work must inspect the relevant `product/` prototypes and product documents. Frontend work follows the matching screen and interaction prototype for hierarchy, layout, navigation, and user-visible states. Backend work follows the MVP brief, logic/page maps, and relevant screens for behavior and response data; do not invent product states or response fields unsupported by the product contract. When references are missing or conflict, resolve against `product/MVP_BRIEF.md` and the user's current instruction, and surface material gaps before expanding scope. Health and factual-safety rules take precedence over placeholder prototype copy.
+Before implementing or changing a user-visible flow, both frontend and backend work must inspect the relevant `product/` prototypes and product documents. Frontend work follows the matching screen and interaction prototype for hierarchy, layout, navigation, and user-visible states. Backend work follows the MVP brief, logic/page maps, and relevant screens for behavior and response data; do not invent product states or response fields unsupported by the product contract. When references are missing or conflict, resolve against `product/PRODUCT_DIRECTION.md`, decision 0001, `product/MVP_BRIEF.md`, and the user's current instruction, and surface material gaps before expanding scope. Health and factual-safety rules take precedence over placeholder prototype copy.
 
-`product/PRODUCT.md` and `product/MVP_BRIEF.md` are the canonical product documents. Historical handoffs and supporting artifacts do not override them.
+`product/PRODUCT_DIRECTION.md`, decision 0001, and `product/MVP_BRIEF.md` are the canonical product documents. `product/PRODUCT.md` is long-term background. Historical handoffs and supporting artifacts do not override any of them.
 
 ## 4. Scope and Conflict Rules
 
 Use the following priority order:
 
 1. The user's explicit request in the current task
-2. `MVP_BRIEF.md` for current MVP implementation scope
-3. `PRODUCT.md` for product vision and longer-term direction
-4. Existing code conventions and technical constraints
+2. `docs/decisions/0001-product-positioning.md`, `0002-positioning-refinement.md`, `0003-product-direction-decisions.md`, and `product/PRODUCT_DIRECTION.md` for positioning
+3. `product/MVP_BRIEF.md` for current MVP implementation scope
+4. `docs/agent/AGENT_DESIGN.md` for agent-layer boundaries
+5. `product/PRODUCT.md` for long-term vision and future options
+6. Existing code conventions and technical constraints
 
-When `PRODUCT.md` and `MVP_BRIEF.md` appear to conflict, preserve the long-term vision from `PRODUCT.md`, but use `MVP_BRIEF.md` as the implementation boundary for MVP work.
+When documents conflict, the higher entry wins. In particular, early material in `PRODUCT.md` (AI-first conversational assistant, seasonal encyclopedia first, developer/open-source value propositions) is superseded and must not be revived as the plan.
+
+Guardrails from the 2026-12-18 decision — do not cross these without the user's explicit request **and** a synchronized decision-record update:
+
+- Do not turn the product back into an AI-first conversational assistant or make free-text chat the front door; tap-first is the main line, conversation is the fallback.
+- Do not pull the seasonal encyclopedia, check-ins, or community features forward into the MVP.
+- Do not expand backend scope ahead of the concierge validation results; validation comes before further backend building.
+- Do not let learning goals (Go/agent practice, the book, open-source showcase) set product priorities; product first, learning second.
+- Freshness guardrails (2026-12-20, must hold): track only fruit and breakfast ingredients, never expand into full-ingredient inventory management; freshness is three coarse tiers only, no exact day counts or purchase-date entry; cut any inventory feature that does not change tomorrow's breakfast recommendation. Freshness must never override pairing quality.
+- Vegetables are only a breakfast-pairing side; do not build a seasonal-vegetable line or vegetable inventory/seasonality. Do not pivot to an all-day fruit main line or take on afternoon/after-dinner standalone fruit for now. Mac is not a target platform.
 
 Do not silently expand MVP scope. If a requested change introduces a future-phase capability, identify the scope expansion and explain its impact before implementing it.
 
-Do not silently change product positioning, MVP scope, success metrics, or major architecture decisions. Update the relevant document when a decision is intentionally changed, and keep the two documents consistent.
+Do not silently change product positioning, MVP scope, success metrics, or major architecture decisions. Update the relevant document when a decision is intentionally changed, and keep the direction, decision record, and MVP brief consistent.
 
 ## 5. Product Design Principles
 
 - Start from a real user problem and a concrete use case, not from a technology feature.
-- Turn an unclear health-oriented goal into a practical, understandable action.
+- The 10-second decision test governs the main flow: a rushed user with two kinds of fruit in the fridge must get a ready-to-eat answer within 10 seconds of opening the app. If a design fails this test, it is drifting.
+- Tap-first, minimal friction: what is on hand, which scenario, dietary restrictions. Scenario before time — never ask minutes as a separate question. Free-text input is a fallback, never the front door.
+- Freshness is subordinate: sensible pairing first; freshness only orders equally good options, fruit spoiled enough to hurt taste is not recommended, and entry stays zero-cost (default "bought today", three coarse tiers). Reminder push frequency/copy is undecided — do not present it as settled.
+- Ingredients at home first: recommend from what the user already has; missing items go to the shopping list. Seasonality ranks, substitutes, and decides what to buy — it is not a browsing destination.
 - Prioritize one complete user journey over many disconnected features.
-- Keep the primary MVP flow centered on contextual fruit and breakfast recommendations.
 - Use progressive disclosure: give one primary recommendation and one alternative before adding detail.
+- The agent works in the background (parsing, pairing, explanation, substitution, seasonal ranking, shopping list), rules first and LLM later. Do not design agent behavior that the validation has not yet justified.
 - Distinguish product knowledge from a medical claim.
-- Prefer evidence-producing prototypes, tests, and user-flow checks over speculative complexity.
+- Prefer evidence-producing validation, prototypes, tests, and user-flow checks over speculative complexity.
 
 The primary MVP user story is:
 
-> As a person who regularly eats fruit and cares about healthy eating, I want to describe my current eating situation and receive a clear fruit and breakfast pairing, so that I can make a practical food choice and understand the reasoning.
+> As a college student or young office worker who keeps fruit at home/in a dorm and is rushed in the morning, I want to tap what is on hand and where I am eating today (home/dorm mainly, on the way or desk/classroom also covered) and, within 10 seconds, get a ready-to-eat, sensibly paired breakfast built from those ingredients, with anything missing added to my shopping list — so that I do not have to think about what to eat.
 
 ## 6. Health and Safety Boundaries
 
@@ -134,8 +163,9 @@ user action
 
 Prefer a modular monolith and a small vertical slice. Avoid adding infrastructure, abstractions, or dependencies unless they close an observed product or engineering constraint.
 
-For AI features:
+For AI/agent features (design authority: `docs/agent/AGENT_DESIGN.md`):
 
+- Rules first, LLM later, tool-using agent last; each stage's entry condition is tied to concierge validation results. Do not build agent topology the validation has not justified.
 - Define fixed evaluation questions before optimizing prompts or agent topology.
 - Ground recommendations in database tools and structured data.
 - Test normal, ambiguous, empty-result, unsupported, timeout, and malformed-tool-call cases.
@@ -144,9 +174,9 @@ For AI features:
 
 For frontend work:
 
-- The primary entry point is contextual input and recommendation.
+- The primary entry point is tap-first selection (what is at home, which scenario, dietary restrictions; time tier follows the scenario) leading to a breakfast card and shopping list. Free-text input is a secondary fallback.
 - Design loading, empty, error, clarification, and alternative states.
-- Verify responsive behavior on desktop and mobile-sized viewports when layout changes are material.
+- Verify behavior on iOS and Android mobile viewports when layout changes are material; Mac/desktop is not a target (Web is development preview only).
 - Keep visual design consistent with the product's calm, trustworthy, health-oriented purpose.
 
 For Go backend work:
@@ -192,7 +222,7 @@ This rule exists because the project's value includes building the owner's engin
 
 For a new product or feature request:
 
-1. Read `PRODUCT.md` and `MVP_BRIEF.md`.
+1. Read `product/PRODUCT_DIRECTION.md`, decisions 0001/0002/0003, and `product/MVP_BRIEF.md` (plus `docs/agent/AGENT_DESIGN.md` for agent work).
 2. State the affected user problem, scope, assumptions, and unknowns.
 3. Decide whether the work belongs to MVP, a later phase, or a document-only decision.
 4. Define the user flow and acceptance criteria before implementation.
@@ -204,7 +234,7 @@ For substantial changes, separate confirmed facts, inferences, and unresolved qu
 
 ## 9. Context Management
 
-Use the global `context-engineering` skill for context sizing, focused evidence, and handoffs. Use the project skill at [`.agents/skills/ripepick-context-management/SKILL.md`](.agents/skills/ripepick-context-management/SKILL.md) for RipePick product positioning, MVP boundaries, and health-safety rules. Read [`product/CONTEXT_MANAGEMENT.md`](product/CONTEXT_MANAGEMENT.md) when changing RipePick's own LLM request context or timeout behavior. Start from [`product/templates/task-context.md`](product/templates/task-context.md) when a task needs explicit scope or a handoff.
+Use the global `context-engineering` skill for context sizing, focused evidence, and handoffs. Use the project skill at [`.agents/skills/ripepick-context-management/SKILL.md`](.agents/skills/ripepick-context-management/SKILL.md) for RipePick product positioning, MVP boundaries, and health-safety rules. Read [`docs/agent/CONTEXT_MANAGEMENT.md`](docs/agent/CONTEXT_MANAGEMENT.md) when changing RipePick's own LLM request context or timeout behavior. Start from [`product/templates/task-context.md`](product/templates/task-context.md) when a task needs explicit scope or a handoff.
 
 For the agent's reads and authorized changes to the local development database, use [`.agents/skills/ripepick-local-postgres/SKILL.md`](.agents/skills/ripepick-local-postgres/SKILL.md).
 

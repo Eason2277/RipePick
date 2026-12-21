@@ -1,3 +1,7 @@
+# Frontend Agent Instructions
+
+> **Product direction (2026-12-18):** RipePick is a tap-first breakfast decision tool for people who keep fruit at home and are rushed in the morning — tap what is at home, get a ready-to-eat breakfast in 10 seconds, missing ingredients go to a shopping list; seasonality only ranks, substitutes, and decides what to buy. It is **not** an AI-first chat assistant (superseded), and free-text input is only a fallback. Before frontend work, read the repository-root [`AGENTS.md`](../AGENTS.md) and [`../product/PRODUCT_DIRECTION.md`](../product/PRODUCT_DIRECTION.md); the MVP baseline is [`../product/MVP_BRIEF.md`](../product/MVP_BRIEF.md). Frontend work must not drift from the tap-first main line (what is at home / minutes / dietary restrictions → breakfast card + shopping list) or turn the background agent into the front door.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

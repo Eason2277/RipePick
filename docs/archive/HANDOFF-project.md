@@ -4,11 +4,11 @@ Updated: 2026-12-14 (Asia/Shanghai)
 
 ## 2026-12-14 项目计划与当前阻塞
 
-已新增 [全项目推进计划书](PROJECT_PLAN.md)，同步 docs/README.md、docs/PROGRESS.md 和本交接。目标为双端独立安装并完成有依据的早餐建议与后续调整。十周试用排期为建议。前端仍在打印输入，接口仍为 planned。只读核对开发库见进度页。Go 构建在 fruit_pairing_repository.go 第 73、75 行失败。先由负责人补完已有 openDatabase，恢复编译，再检查连接和真实取数。本文下方为此前阶段的记录。
+已新增 [全项目推进计划书](../technical/PROJECT_PLAN.md)，同步 docs/README.md、docs/PROGRESS.md 和本交接。目标为双端独立安装并完成有依据的早餐建议与后续调整。十周试用排期为建议。前端仍在打印输入，接口仍为 planned。只读核对开发库见进度页。Go 构建在 fruit_pairing_repository.go 第 73、75 行失败。先由负责人补完已有 openDatabase，恢复编译，再检查连接和真实取数。本文下方为此前阶段的记录。
 
 ## Go book work
 
-The owner requested a project-level writing skill and an initial Markdown Go engineering book based on verified current code, with scientific rigor, a polished Chinese technical-book style, hands-on exercises, AI-era relevance, and evidence-backed company practice. Added `.agents/skills/ripepick-go-book/SKILL.md`, linked it from root `AGENTS.md`, and created `book/GO_BOOK_DRAFT.md`. The draft covers current routing, request/response DTOs, validation, request IDs, and the incomplete repository query. It marks Service, database driver wiring, model use, and end-to-end recommendation as future work. Next: review the draft with the owner, then expand chapters only as code and verification advance. The owner writes Go implementation code personally unless they explicitly ask the agent to take over.
+The owner requested a project-level writing skill and an initial Markdown Go engineering book based on verified current code, with scientific rigor, a polished Chinese technical-book style, hands-on exercises, AI-era relevance, and evidence-backed company practice. Added `.agents/skills/ripepick-go-book/SKILL.md`, linked it from root `AGENTS.md`, and created `docs/learning/GO_BOOK_DRAFT.md`. The draft covers current routing, request/response DTOs, validation, request IDs, and the incomplete repository query. It marks Service, database driver wiring, model use, and end-to-end recommendation as future work. Next: review the draft with the owner, then expand chapters only as code and verification advance. The owner writes Go implementation code personally unless they explicitly ask the agent to take over.
 
 ## Objective and scope
 

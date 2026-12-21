@@ -31,7 +31,7 @@ Both can become expensive or unreliable when they carry unnecessary history, sou
 
 ## Starting a Task
 
-For substantial work, fill in [`templates/task-context.md`](templates/task-context.md). For a small, self-contained change, keep the same fields in the task description without creating a separate file.
+For substantial work, fill in [`product/templates/task-context.md`](../../product/templates/task-context.md). For a small, self-contained change, keep the same fields in the task description without creating a separate file.
 
 Before inspecting files:
 

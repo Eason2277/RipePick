@@ -5,7 +5,7 @@ description: Inspect or change RipePick's local PostgreSQL development database 
 
 # RipePick Local PostgreSQL
 
-Apply this skill when the agent needs to inspect or change the local `ripepick_dev` database. Read [`backend/docs/LOCAL_POSTGRES.md`](../../../backend/docs/LOCAL_POSTGRES.md) for connection details; treat its recorded table contents and service status as historical snapshots.
+Apply this skill when the agent needs to inspect or change the local `ripepick_dev` database. Read [`docs/technical/LOCAL_POSTGRES.md`](../../../docs/technical/LOCAL_POSTGRES.md) for connection details; treat its recorded table contents and service status as historical snapshots.
 
 - Connect directly to PostgreSQL for live schema and data reads and for SQL changes the user has authorized. On the documented macOS setup, use `/opt/homebrew/bin/psql -w -h localhost -p 5432 -d ripepick_dev`; confirm the database and role when the target is uncertain. Never put credentials in commands, files, or output.
 - Keep reads focused. Before a change, identify the exact target and affected rows or objects. Scope writes with appropriate conditions, use `RETURNING` where useful, and read back the result. Do not repeat a non-idempotent write merely because its output is unclear.
