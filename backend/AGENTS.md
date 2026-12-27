@@ -38,6 +38,7 @@ Gin route/middleware -> handler -> service -> repository or external provider
 - Parse configuration explicitly. Read credentials from environment or the project's approved secret mechanism; never commit credentials or log them.
 - Use parameterized database queries and explicit transaction boundaries. Add a database, migration framework, cache, queue, or other infrastructure only when a demonstrated MVP requirement needs it; follow the canonical product direction when that decision is made.
 - Follow idiomatic Go, keep dependencies minimal, and run `gofmt` on changed Go files.
+- Log and error messages in code are written in English (owner, 2026-12-27): e.g. `log.Fatal("failed to open database: ", err)`, not Chinese. This applies to log output, wrapped error strings, and other developer-facing messages in code; user-facing product copy follows the product documents.
 
 ## 4. API Contract And Frontend Integration
 
@@ -70,6 +71,8 @@ Gin route/middleware -> handler -> service -> repository or external provider
 7. Report changed files, behavior, verification evidence, remaining unknowns, and whether the endpoint is planned, implemented, or verified end to end.
 
 ## 6.1 Teaching PostgreSQL Through RipePick
+
+- The owner writes the backend code himself (2026-12-26: 「你写的撤回，我要自己写」「一定要用后端思维教我」). Default to teaching with backend thinking — resource lifecycle, externalized config, fail-fast startup, connection pools, timeouts and cleanup, why and failure modes before syntax — then review his code and hint on errors. Do not write his learning code for him or silently replace his half-written code with a finished version, unless he explicitly asks the agent to implement in that task. Current technical advancement order and code state are in the root [`AGENTS.md`](../AGENTS.md) §7 (step 0 skeleton finish → ingredient data layer → tap-form API contract → rules engine → frontend → agent last).
 
 - Whenever you provide SQL during teaching, explain alongside it what the statement reads or changes, the purpose of its key clauses, and what result or impact to expect. For data-changing SQL, explicitly describe which rows or objects it affects and call out any scope condition such as `WHERE`.
 - Before helping with the local PostgreSQL connection, DataGrip, or queries against the development database, read [`docs/LOCAL_POSTGRES.md`](docs/LOCAL_POSTGRES.md) for the verified connection settings and current database state. Treat time-sensitive service status and table contents as snapshots; verify them live when needed.

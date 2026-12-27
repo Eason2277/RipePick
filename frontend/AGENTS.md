@@ -40,6 +40,7 @@ Run lint and typecheck before declaring any task done.
 - Add named types for business data when they improve readability or maintainability, such as a `Scenario` type for quick-prompt options.
 - Prefer TypeScript inference for local variables, React callback parameters, and standard component props; avoid redundant annotations.
 - Code examples must include necessary types and valid React Native prop names, and should pass `npx tsc --noEmit`.
+- Log and error messages in code are written in English (owner, 2026-12-27): `console.log`/`console.warn`/`console.error` output, thrown `Error` messages, and other developer-facing messages in code use English, e.g. `console.error("failed to load recommendation: ", err)`, not Chinese. User-facing UI copy follows the product documents; teaching comments beside the code may stay Chinese.
 
 ## Building with EAS
 
