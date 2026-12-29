@@ -1,8 +1,8 @@
 # RipePick 产品方向
 
-**日期：2026-12-24（无需聊天定位强化、Agent 要硬定案、食材覆盖与不说教定案更新；健康管理定案 2026-12-23，产品方向定案 2026-12-20，初版 2026-12-18）｜来源：项目负责人 Zheng 在 2026-12-17 至 12-24 的产品讨论中逐项确认的思路与决定｜状态：当前有效方向，用户价值待人工验证**
+**日期：2026-12-28（必吃项、健康目标适中权重与永远给结果定案；此前无需聊天定位强化、Agent 要硬、食材覆盖与不说教定案 2026-12-24，健康管理定案 2026-12-23，产品方向定案 2026-12-20，初版 2026-12-18）｜来源：项目负责人 Zheng 在 2026-12-17 至 12-28 的产品讨论中逐项确认的思路与决定｜状态：当前有效方向，用户价值待人工验证**
 
-本文记录项目负责人本人的产品思路，作为产品文档的入口。正式决策记录见 [决策记录 0001](../docs/decisions/0001-product-positioning.md)、[决策记录 0002](../docs/decisions/0002-positioning-refinement.md)（2026-12-19 定位细化）、[决策记录 0003](../docs/decisions/0003-product-direction-decisions.md)（2026-12-20 产品方向定案）、[决策记录 0004](../docs/decisions/0004-no-scoring-only-improvement.md)（2026-12-23 健康管理不评测、只给改进点）、[决策记录 0005](../docs/decisions/0005-ingredient-coverage-no-lecturing.md)（2026-12-24 食材广覆盖与不说教）与 [决策记录 0006](../docs/decisions/0006-agent-must-be-hard.md)（2026-12-24 Agent 要硬）；MVP 范围基线见 [MVP_BRIEF.md](MVP_BRIEF.md)；验证方法见 [VALIDATION_PLAN.md](VALIDATION_PLAN.md)；Agent 层设计见 [docs/agent/AGENT_DESIGN.md](../docs/agent/AGENT_DESIGN.md)。本文与 PRODUCT.md 等早期文档冲突时，以本文和决策记录 0001、0002、0003、0004、0005、0006 为准。
+本文记录项目负责人本人的产品思路，作为产品文档的入口。正式决策记录见 [决策记录 0001](../docs/decisions/0001-product-positioning.md)、[决策记录 0002](../docs/decisions/0002-positioning-refinement.md)（2026-12-19 定位细化）、[决策记录 0003](../docs/decisions/0003-product-direction-decisions.md)（2026-12-20 产品方向定案）、[决策记录 0004](../docs/decisions/0004-no-scoring-only-improvement.md)（2026-12-23 健康管理不评测、只给改进点）、[决策记录 0005](../docs/decisions/0005-ingredient-coverage-no-lecturing.md)（2026-12-24 食材广覆盖与不说教）、[决策记录 0006](../docs/decisions/0006-agent-must-be-hard.md)（2026-12-24 Agent 要硬）与 [决策记录 0007](../docs/decisions/0007-must-include-health-goal.md)（2026-12-28 必吃项、健康目标适中权重、永远给结果）；MVP 范围基线见 [MVP_BRIEF.md](MVP_BRIEF.md)；验证方法见 [VALIDATION_PLAN.md](VALIDATION_PLAN.md)；Agent 层设计见 [docs/agent/AGENT_DESIGN.md](../docs/agent/AGENT_DESIGN.md)。本文与 PRODUCT.md 等早期文档冲突时，以本文和决策记录 0001、0002、0003、0004、0005、0006、0007 为准。
 
 ## 1. 想法从哪来：决策 + 时令，两个结合
 
@@ -38,7 +38,7 @@
 
 **库存防放坏（从属项）。** 人们买了水果放进冰箱，忘了吃，等想起来已经在放坏边缘。产品可以帮助用户尽量避免放坏，但合理搭配早餐是主线，用户不希望为了防放坏被迫用快坏的水果：搭配合理性排第一，新鲜度只在同等好的选项之间做优先顺序，快坏到影响口感的不推荐。落地原则：加入「我的冰箱」默认「今天买的」，零额外录入；系统按水果耐放程度粗分新鲜 / 该吃了 / 再放要坏了。推送频率、文案形式等提醒机制尚未拍板，不要写成已定结论。
 
-**其余维度待思考。** 设备约束、饱腹与精力目标、健康目标分层、采购配比、吃腻轮换，项目负责人还在思考，不写进正式定位。
+**其余维度待思考。** 设备约束、饱腹与精力目标、采购配比、吃腻轮换，项目负责人还在思考，不写进正式定位。（健康目标分层已于 2026-12-28 定案，见决策记录 0007。）
 
 ## 5. 2026-12-20 产品方向定案
 

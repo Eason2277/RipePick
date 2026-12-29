@@ -1,10 +1,6 @@
 package main
 
-import (
-	"errors"
-	"strings"
-	"unicode/utf8"
-)
+import "errors"
 
 // RecommendationRequest 是 POST /api/v1/recommendations 的请求体，
 // 字段与 openapi.yaml 契约一一对应。
@@ -25,15 +21,23 @@ type FreshnessEntry struct {
 
 // Validate 对于空情况的校验
 func (request RecommendationRequest) Validate() error {
-
-	// 如果message为空
-	if strings.TrimSpace(request.Message) == "" {
-		return errors.New("message must not be empty")
+	// 第一条：场景
+	switch request.Scenario {
+	case "home", "commute", "desk":
+	default:
+		return errors.New("scenario must be home, commute, or desk")
 	}
 
-	if utf8.RuneCountInString(request.Message) > 2000 {
-		return errors.New("message must not exceed 2000 characters")
+	// 第二条：食材和必吃项不能同时为空
+	if len(request.IngredientIDs) == 0 && request.MustIncludeID == nil {
+		return errors.New("ingredient_ids must not be empty")
 	}
+
+	// 第三条：健康目标
+
+	// 第四条：饮食限制
+
+	// 第五条：新鲜度
 
 	return nil
 }
