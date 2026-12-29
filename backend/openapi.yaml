@@ -1,16 +1,27 @@
 openapi: 3.1.0
 info:
   title: RipePick API
-  version: 0.1.0
-  summary: Contextual fruit and breakfast recommendation API
+  version: 0.2.0
+  summary: Tap-first breakfast decision API
   description: |-
-    Contract for the RipePick MVP recommendation flow. This document is the
-    source of truth for the HTTP contract; endpoint availability depends on the
-    backend implementation.
+    Contract for the RipePick breakfast decision flow (owner decisions
+    2026-12-18 to 2026-12-28). This document is the source of truth for
+    the HTTP contract; endpoint availability depends on the backend
+    implementation.
 
-    Recommendations provide general healthy-eating information, not medical
-    diagnosis, treatment, or individualized medical advice. Factual claims
-    must be grounded in structured application data or identified sources.
+    The user taps ingredients already at home and gets a ready-to-eat,
+    reasonably paired breakfast card. There is no chat interface: the
+    agent judges in the background and results come directly as a card.
+    Free text is only a secondary input fallback, never the main form.
+
+    Ranking order (owner, 2026-12-28): hard rules first (dietary
+    restrictions, must-include item, scenario conflicts), then pairing
+    quality, then health goal at moderate weight, then freshness last.
+    Health goal never removes a tapped or must-include item. No scoring,
+    no lecturing: at most one additive improvement point per result.
+
+    Recommendations provide general healthy-eating information, not
+    medical diagnosis, treatment, or individualized medical advice.
   license:
     name: MIT
   contact:
@@ -20,26 +31,26 @@ servers:
     description: Version 1 API base path (resolve against the current host)
 tags:
   - name: Recommendations
-    description: Contextual fruit and breakfast recommendations
+    description: Tap-first breakfast recommendations
 paths:
   /recommendations:
     post:
       tags: [Recommendations]
       operationId: createRecommendation
-      summary: Create a contextual fruit and breakfast recommendation
+      summary: Create a breakfast recommendation from tapped ingredients
       description: |-
-        Interprets the user's current eating situation and goal. The operation
-        can return a recommendation, ask one necessary clarification question,
-        or report that the available structured data cannot support a match.
-        The AI service being unavailable is represented by HTTP 503.
+        The user taps ingredients at home, picks a scenario, and presses
+        generate. The service always returns a result when the request is
+        valid: if the tapped ingredients cannot form a complete breakfast,
+        it still returns the best plan from what is available, one
+        additive improvement point, and a shopping list for what is
+        missing. It never returns an empty-handed error for scarcity.
 
-        Omit session_id to start a session. The response returns a server-issued
-        session_id. Send that identifier with each subsequent turn, including a
-        clarification answer, so the service can use the minimum relevant
-        conversation context. Send the user's selected option value as message.
-        Sessions are temporary and may expire; clients must handle 404 by
-        asking the user to start a new recommendation. The session is not a
-        persistent health profile.
+        A must-include item that conflicts with a dietary restriction is
+        not rejected outright: the response carries a warning and the
+        client asks the user to confirm; resending with
+        confirm_warnings=true proceeds. Allergy-level restrictions must
+        be surfaced clearly before confirmation.
       x-maturity: planned
       requestBody:
         required: true
@@ -48,82 +59,26 @@ paths:
             schema:
               $ref: '#/components/schemas/RecommendationRequest'
             examples:
-              breakfastContext:
-                summary: Start a recommendation session
+              homeMorning:
+                summary: At home with a must-include craving
                 value:
-                  message: 昨晚吃得比较油腻，今天早上吃什么比较好？
-              clarificationAnswer:
-                summary: Continue the same session with a clarification answer
-                value:
-                  session_id: 5f36d50c-c392-43ec-9a02-79b58ad84173
-                  message: "no"
+                  ingredient_ids: [12, 30, 45]
+                  scenario: home
+                  dietary_restrictions: [lactose_intolerance]
+                  freshness:
+                    - ingredient_id: 45
+                      tier: eat_soon
+                  health_goal: fat_loss
+                  must_include_id: 7
       responses:
         '200':
-          description: Request processed; inspect data.status for the outcome.
+          description: Recommendation created; inspect data.warnings.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecommendationResponse'
-              examples:
-                recommended:
-                  summary: Recommendation available
-                  value:
-                    code: 0
-                    message: success
-                    data:
-                      session_id: 5f36d50c-c392-43ec-9a02-79b58ad84173
-                      status: recommended
-                      recommendation:
-                        fruit:
-                          id: fruit_example_01
-                          name: 示例水果
-                        breakfast_pairing: 示例早餐搭配（仅用于说明字段结构）
-                        rationale: 根据对应结构化资料生成（仅用于说明字段结构）。
-                        portion_guidance: 按对应资料提供的一般性提示执行（仅用于说明字段结构）。
-                        alternative:
-                          fruit:
-                            id: fruit_example_02
-                            name: 另一种示例水果
-                          breakfast_pairing: 另一种示例早餐搭配
-                        cautions: []
-                        evidence:
-                          - source_id: dataset-record-example
-                            label: 示例结构化数据记录
-                    request_id: 2d94cdb0-7f61-4c31-a4a8-bd19183ed534
-                clarificationRequired:
-                  summary: One decision-relevant clarification is needed
-                  value:
-                    code: 0
-                    message: success
-                    data:
-                      session_id: 5f36d50c-c392-43ec-9a02-79b58ad84173
-                      status: clarification_required
-                      clarification:
-                        context_summary: 昨晚吃得比较油腻，今天早上想吃得清淡些。
-                        question: 你早餐方便搭配乳制品吗？
-                        options:
-                          - label: 可以
-                            value: yes
-                          - label: 不太方便
-                            value: no
-                    request_id: 2d94cdb0-7f61-4c31-a4a8-bd19183ed534
-                noMatch:
-                  summary: Available data does not support a recommendation
-                  value:
-                    code: 0
-                    message: success
-                    data:
-                      session_id: 5f36d50c-c392-43ec-9a02-79b58ad84173
-                      status: no_match
-                      no_match:
-                        explanation: 当前资料不足以支持符合这些条件的推荐。
-                        suggestions:
-                          - 放宽一个饮食条件后再试。
-                    request_id: 2d94cdb0-7f61-4c31-a4a8-bd19183ed534
         '400':
           $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/SessionNotFound'
         '413':
           $ref: '#/components/responses/ContentTooLarge'
         '415':
@@ -142,21 +97,89 @@ components:
     RecommendationRequest:
       type: object
       additionalProperties: false
-      required: [message]
+      required: [ingredient_ids, scenario]
       properties:
-        session_id:
-          $ref: '#/components/schemas/SessionId'
-        message:
+        ingredient_ids:
+          type: array
+          description: |
+            IDs of ingredients the user tapped as already at home.
+            IDs, not names, so renames never break clients. May be empty
+            only when must_include_id is set.
+          items:
+            type: integer
+            minimum: 1
+          uniqueItems: true
+          maxItems: 100
+        scenario:
           type: string
-          minLength: 1
-          maxLength: 2000
-          description: |-
-            User's current eating situation or next conversational turn. When a
-            clarification is pending, send the selected option value or a free-
-            text answer here. Whitespace-only values are invalid.
-          examples:
-            - 昨晚吃得比较油腻，今天早上吃什么比较好？
-            - "no"
+          enum: [home, commute, desk]
+          description: |
+            Where the breakfast will be eaten. Home is the main scenario;
+            commute and desk filter out soupy or strong-smelling items.
+            Time budget follows the scenario and is not a separate input.
+        dietary_restrictions:
+          type: array
+          description: |
+            Hard rules. A restricted ingredient never appears in a plan
+            unless the user explicitly confirms a warning. Allergy-level
+            and preference-level restrictions share this field; severity
+            is a property of each restriction value.
+          items:
+            type: string
+            enum:
+              - lactose_intolerance
+              - peanut_allergy
+              - gluten_intolerance
+              - vegetarian
+              - no_spicy
+              - no_cilantro
+          uniqueItems: true
+          default: []
+        freshness:
+          type: array
+          description: |
+            Coarse freshness tiers per tapped ingredient. Freshness only
+            breaks ties among equally good pairings; it never forces a
+            near-spoiling item into a plan at the cost of pairing quality.
+            Ingredients not listed default to fresh.
+          items:
+            $ref: '#/components/schemas/FreshnessEntry'
+          default: []
+        health_goal:
+          type: string
+          enum: [none, sugar_control, fat_loss, muscle_gain]
+          default: none
+          description: |
+            Optional long-term goal set once in settings. Moderate weight:
+            ranks below pairing quality, above freshness. It never
+            removes a tapped or must-include item and never lectures.
+        must_include_id:
+          type: integer
+          minimum: 1
+          description: |
+            The one item the user especially wants today (owner,
+            2026-12-28). Hard constraint: the plan is built around it.
+            If it is not at home, it goes on the shopping list and the
+            plan is still returned. Limited to one item for now.
+        confirm_warnings:
+          type: boolean
+          default: false
+          description: |
+            Set true when resending after the user confirmed a warning,
+            e.g. a must-include item conflicting with a restriction.
+
+    FreshnessEntry:
+      type: object
+      additionalProperties: false
+      required: [ingredient_id, tier]
+      properties:
+        ingredient_id:
+          type: integer
+          minimum: 1
+        tier:
+          type: string
+          enum: [fresh, eat_soon, use_first]
+          description: fresh / should eat now / will spoil if left longer.
 
     RecommendationResponse:
       type: object
@@ -170,157 +193,123 @@ components:
           type: string
           examples: [success]
         data:
-          oneOf:
-            - $ref: '#/components/schemas/RecommendedResult'
-            - $ref: '#/components/schemas/ClarificationResult'
-            - $ref: '#/components/schemas/NoMatchResult'
-          discriminator:
-            propertyName: status
-            mapping:
-              recommended: '#/components/schemas/RecommendedResult'
-              clarification_required: '#/components/schemas/ClarificationResult'
-              no_match: '#/components/schemas/NoMatchResult'
+          $ref: '#/components/schemas/RecommendationResult'
         request_id:
           $ref: '#/components/schemas/RequestId'
 
-    RecommendedResult:
+    RecommendationResult:
       type: object
       additionalProperties: false
-      required: [session_id, status, recommendation]
+      required: [plan, alternative, shopping_list, warnings]
       properties:
-        session_id:
-          $ref: '#/components/schemas/SessionId'
-        status:
-          const: recommended
-        recommendation:
-          type: object
-          additionalProperties: false
-          required:
-            - fruit
-            - breakfast_pairing
-            - rationale
-            - portion_guidance
-            - alternative
-            - cautions
-            - evidence
-          properties:
-            fruit:
-              $ref: '#/components/schemas/FruitReference'
-            breakfast_pairing:
-              type: string
-              minLength: 1
-              description: Practical breakfast pairing grounded in application data.
-            rationale:
-              type: string
-              minLength: 1
-              description: Concise explanation; must not make unsupported health claims.
-            portion_guidance:
-              type: string
-              minLength: 1
-              description: General portion guidance; avoid implying a medical prescription.
-            alternative:
-              type: object
-              additionalProperties: false
-              required: [fruit, breakfast_pairing]
-              properties:
-                fruit:
-                  $ref: '#/components/schemas/FruitReference'
-                breakfast_pairing:
-                  type: string
-                  minLength: 1
-            cautions:
-              type: array
-              description: Relevant general cautions, such as known data limitations.
-              items:
-                type: string
-            evidence:
-              type: array
-              minItems: 1
-              description: Structured-data records or identified sources supporting factual claims.
-              items:
-                $ref: '#/components/schemas/EvidenceReference'
+        plan:
+          $ref: '#/components/schemas/BreakfastPlan'
+        alternative:
+          description: |
+            A second plan so one dislike does not end the session.
+            Null only when no distinct alternative can be formed.
+          oneOf:
+            - $ref: '#/components/schemas/BreakfastPlan'
+            - type: 'null'
+        improvement_point:
+          description: |
+            At most one additive suggestion, e.g. adding an egg.
+            Never a score, grade, or subtraction. Null when the plan
+            needs nothing.
+          oneOf:
+            - $ref: '#/components/schemas/ImprovementPoint'
+            - type: 'null'
+        shopping_list:
+          type: array
+          description: Ingredients in the plan that are not at home.
+          items:
+            $ref: '#/components/schemas/IngredientReference'
+        warnings:
+          type: array
+          description: |
+            Conflicts the user should see before eating, e.g. a
+            must-include item against a dietary restriction. Empty in
+            the normal case. The plan is still returned; the client
+            surfaces warnings and may resend with confirm_warnings.
+          items:
+            $ref: '#/components/schemas/Warning'
 
-    ClarificationResult:
+    BreakfastPlan:
       type: object
       additionalProperties: false
-      required: [session_id, status, clarification]
+      required: [items, rationale]
       properties:
-        session_id:
-          $ref: '#/components/schemas/SessionId'
-        status:
-          const: clarification_required
-        clarification:
-          type: object
-          additionalProperties: false
-          required: [context_summary, question, options]
-          properties:
-            context_summary:
-              type: string
-              description: Brief summary of the user's understood situation.
-            question:
-              type: string
-              minLength: 1
-              description: Ask only for information that can change the recommendation.
-            options:
-              type: array
-              minItems: 1
-              items:
-                type: object
-                additionalProperties: false
-                required: [label, value]
-                properties:
-                  label:
-                    type: string
-                  value:
-                    type: string
-
-    NoMatchResult:
-      type: object
-      additionalProperties: false
-      required: [session_id, status, no_match]
-      properties:
-        session_id:
-          $ref: '#/components/schemas/SessionId'
-        status:
-          const: no_match
-        no_match:
-          type: object
-          additionalProperties: false
-          required: [explanation, suggestions]
-          properties:
-            explanation:
-              type: string
-              description: Explain the data or constraint gap without inventing facts.
-            suggestions:
-              type: array
-              items:
-                type: string
-
-    FruitReference:
-      type: object
-      additionalProperties: false
-      required: [id, name]
-      properties:
-        id:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PlanItem'
+        rationale:
           type: string
           minLength: 1
-          description: Stable identifier for a fruit in the application dataset.
+          description: |
+            One-sentence explanation grounded in structured facts.
+            Judgments must be explainable; no unsupported health claims.
+
+    PlanItem:
+      type: object
+      additionalProperties: false
+      required: [ingredient, at_home]
+      properties:
+        ingredient:
+          $ref: '#/components/schemas/IngredientReference'
+        at_home:
+          type: boolean
+          description: False when the item must be bought first.
+
+    ImprovementPoint:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          description: Additive only, e.g. "add an egg to stay full".
+        ingredient:
+          description: The suggested addition, when it is a known item.
+          oneOf:
+            - $ref: '#/components/schemas/IngredientReference'
+            - type: 'null'
+
+    Warning:
+      type: object
+      additionalProperties: false
+      required: [type, message]
+      properties:
+        type:
+          type: string
+          enum: [restriction_conflict, scenario_conflict, data_limited]
+        message:
+          type: string
+          minLength: 1
+          description: User-readable, specific, never lecturing.
+        ingredient_id:
+          type: integer
+          minimum: 1
+
+    IngredientReference:
+      type: object
+      additionalProperties: false
+      required: [id, name, roles]
+      properties:
+        id:
+          type: integer
+          minimum: 1
         name:
           type: string
           minLength: 1
-
-    EvidenceReference:
-      type: object
-      additionalProperties: false
-      required: [source_id, label]
-      properties:
-        source_id:
-          type: string
-          minLength: 1
-          description: Stable identifier for the structured record or identified source.
-        label:
-          type: string
-          minLength: 1
+        roles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum: [staple, protein, fruit, drink, side]
 
     ErrorEnvelope:
       type: object
@@ -344,18 +333,9 @@ components:
       format: uuid
       description: Identifier for correlating this request with service logs.
 
-    SessionId:
-      type: string
-      format: uuid
-      description: |-
-        Opaque server-issued identifier for a temporary conversation session.
-        Treat it as sensitive, do not log it, and do not use it as a user or
-        health-profile identifier. The session can expire; its retention period
-        is a product/deployment policy and is not currently fixed by this API.
-
   responses:
     BadRequest:
-      description: Invalid request body or message is empty after trimming.
+      description: Invalid request, e.g. unknown ingredient id or empty selection without a must-include item.
       content:
         application/json:
           schema:
@@ -364,20 +344,7 @@ components:
             validationError:
               value:
                 code: 40001
-                message: message must not be empty
-                data: null
-                request_id: 2d94cdb0-7f61-4c31-a4a8-bd19183ed534
-    SessionNotFound:
-      description: Session identifier is unknown or has expired; start a new recommendation session.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorEnvelope'
-          examples:
-            expiredSession:
-              value:
-                code: 40401
-                message: Recommendation session not found or expired
+                message: ingredient_ids must not be empty
                 data: null
                 request_id: 2d94cdb0-7f61-4c31-a4a8-bd19183ed534
     ContentTooLarge:
@@ -410,7 +377,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorEnvelope'
     ServiceUnavailable:
-      description: Recommendation or AI service is temporarily unavailable.
+      description: Recommendation service is temporarily unavailable.
       headers:
         Retry-After:
           schema:

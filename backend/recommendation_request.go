@@ -6,9 +6,21 @@ import (
 	"unicode/utf8"
 )
 
+// RecommendationRequest 是 POST /api/v1/recommendations 的请求体，
+// 字段与 openapi.yaml 契约一一对应。
 type RecommendationRequest struct {
-	SessionID *string `json:"session_id"`
-	Message   string  `json:"message"`
+	IngredientIDs       []int            `json:"ingredient_ids"`
+	Scenario            string           `json:"scenario"`
+	DietaryRestrictions []string         `json:"dietary_restrictions"`
+	Freshness           []FreshnessEntry `json:"freshness"`
+	HealthGoal          string           `json:"health_goal"`
+	MustIncludeID       *int             `json:"must_include_id"`
+	ConfirmWarnings     bool             `json:"confirm_warnings"`
+}
+
+type FreshnessEntry struct {
+	IngredientID int    `json:"ingredient_id"`
+	Tier         string `json:"tier"`
 }
 
 // Validate 对于空情况的校验
